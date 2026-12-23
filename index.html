@@ -715,4 +715,27 @@ function draw() {
     ctx.fillStyle = '#ffdf5d';
     ctx.font = 'bold 34px "Courier New", monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('ПАУЗА', canvas.width / 2, canvas.he
+    ctx.fillText('ПАУЗА', canvas.width / 2, canvas.height / 2 + 10);
+    ctx.textAlign = 'left';
+  }
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+startBtn.addEventListener('click', () => {
+  initAudio();
+  resetGame();
+  gameRunning = true;
+  updateHumPitch(speedMultiplier);
+  overlay.style.display = 'none';
+});
+
+draw();
+loop();
+</script>
+</body>
+</html>

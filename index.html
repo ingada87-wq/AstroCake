@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>8-Bit Elephant Rocket</title>
+<title>Ракетный Сладкоежка</title>
 <script src="https://telegram.org"></script>
 <style>
   * {
@@ -17,7 +17,8 @@
   html, body {
     width: 100%;
     height: 100%;
-    background-color: #050714;
+    height: var(--tg-viewport-stable-height, 100dvh);
+    background-color: #080d26;
     color: #fff;
     font-family: 'Courier New', Courier, monospace;
     display: flex;
@@ -30,45 +31,47 @@
     width: 100%;
     max-width: 800px;
     aspect-ratio: 640 / 420;
-    max-height: 94dvh;
-    border: 4px solid #2b3566;
-    border-radius: 12px;
-    box-shadow: 0 0 30px rgba(45, 95, 255, 0.3), inset 0 0 20px rgba(0, 0, 0, 0.8);
+    max-height: var(--tg-viewport-stable-height, 94dvh);
+    border: 3px solid #2b3566;
+    border-radius: 10px;
+    box-shadow: 0 0 30px rgba(45, 95, 255, 0.3);
     overflow: hidden;
     background: #080d26;
   }
 
-  /* Полноэкранная адаптация при повороте телефона в горизонтальную ориентацию */
+  /* В горизонтальном режиме на телефоне или при включении кнопки ЭКРАН разворачиваем на всю высоту окна */
   @media (orientation: landscape) and (max-height: 600px) {
-    body {
-      padding: 0;
-    }
     #game-wrapper {
       width: auto;
-      height: 100dvh;
+      height: var(--tg-viewport-stable-height, 100dvh);
       max-width: 100vw;
-      max-height: 100dvh;
+      max-height: var(--tg-viewport-stable-height, 100dvh);
       border-width: 2px;
       border-radius: 0;
       box-shadow: none;
     }
   }
 
-  /* Режим нативного Fullscreen */
+  /* Принудительный режим на весь доступный экран внутри Telegram и браузера */
+  #game-wrapper.is-expanded,
   #game-wrapper:fullscreen,
   #game-wrapper:-webkit-full-screen {
-    width: 100vw;
-    height: 100dvh;
-    max-width: none;
-    max-height: none;
-    aspect-ratio: auto;
-    border: none;
-    border-radius: 0;
+    position: fixed;
+    inset: 0;
+    width: 100vw !important;
+    height: var(--tg-viewport-stable-height, 100dvh) !important;
+    max-width: none !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    border: none !important;
+    border-radius: 0 !important;
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #050714;
+    background: #080d26;
+    z-index: 100;
   }
+  #game-wrapper.is-expanded canvas,
   #game-wrapper:fullscreen canvas,
   #game-wrapper:-webkit-full-screen canvas {
     width: auto;
@@ -94,9 +97,9 @@
   }
   #hud {
     position: absolute;
-    top: max(10px, env(safe-area-inset-top));
-    left: max(12px, env(safe-area-inset-left));
-    right: max(12px, env(safe-area-inset-right));
+    top: max(10px, var(--tg-content-safe-area-inset-top, env(safe-area-inset-top)));
+    left: max(12px, var(--tg-content-safe-area-inset-left, env(safe-area-inset-left)));
+    right: max(12px, var(--tg-content-safe-area-inset-right, env(safe-area-inset-right)));
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -199,19 +202,14 @@
   </div>
 
   <div id="overlay">
-    <h1 id="overlay-title">ELEPHANT ROCKET</h1>
-    <p id="overlay-desc">Собирай разноцветные тортики со свечками, ускоряйся и уворачивайся от астероидов!<br><br>Поверни телефон горизонтально для полного экрана. Управление: палец вверх-вниз или стрелки.</p>
+    <h1 id="overlay-title">РАКЕТНЫЙ СЛАДКОЕЖКА</h1>
+    <p id="overlay-desc">Собирай разноцветные тортики со свечками, ускоряйся и уворачивайся от астероидов!<br><br>Управление: палец вверх-вниз или стрелки.</p>
     <button id="start-btn">СТАРТ</button>
   </div>
 </div>
 
 <script>
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-if (tg) {
-  tg.ready();
-  tg.expand();
-}
-
 const wrapper = document.getElementById('game-wrapper');
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -225,35 +223,62 @@ const overlayTitle = document.getElementById('overlay-title');
 const overlayDesc = document.getElementById('overlay-desc');
 const startBtn = document.getElementById('start-btn');
 
-// Полноэкранный режим и блокировка горизонтальной ориентации
-async function enterLandscapeFullscreen() {
-  try {
-    if (tg) {
-      tg.expand();
-      if (typeof tg.requestFullscreen === 'function') tg.requestFullscreen();
-      if (typeof tg.lockOrientation === 'function') tg.lockOrientation();
-    }
-    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-      if (wrapper.requestFullscreen) {
-        await wrapper.requestFullscreen();
-      } else if (wrapper.webkitRequestFullscreen) {
-        await wrapper.webkitRequestFullscreen();
+// Инициализация Telegram Mini App
+if (tg) {
+  tg.ready();
+  tg.expand();
+  if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#080d26');
+  if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#080d26');
+  if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
+}
+
+let isExpanded = false;
+
+async function toggleFullScreenMode() {
+  isExpanded = !isExpanded;
+  wrapper.classList.toggle('is-expanded', isExpanded);
+  fsBtn.textContent = isExpanded ? '🗗 СВЕРНУТЬ' : '⛶ ЭКРАН';
+
+  // Методы Telegram Mini App (Bot API 8.0+)
+  if (tg) {
+    tg.expand();
+    if (isExpanded) {
+      if (typeof tg.requestFullscreen === 'function') {
+        try { tg.requestFullscreen(); } catch (e) {}
+      }
+      if (typeof tg.lockOrientation === 'function') {
+        try { tg.lockOrientation(); } catch (e) {}
+      }
+    } else {
+      if (typeof tg.exitFullscreen === 'function') {
+        try { tg.exitFullscreen(); } catch (e) {}
+      }
+      if (typeof tg.unlockOrientation === 'function') {
+        try { tg.unlockOrientation(); } catch (e) {}
       }
     }
-    if (screen.orientation && screen.orientation.lock) {
-      await screen.orientation.lock('landscape').catch(() => {});
+  }
+
+  // Нативный браузерный Fullscreen (если открыто через обычный браузер)
+  try {
+    if (isExpanded) {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        if (wrapper.requestFullscreen) await wrapper.requestFullscreen();
+        else if (wrapper.webkitRequestFullscreen) await wrapper.webkitRequestFullscreen();
+      }
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock('landscape').catch(() => {});
+      }
+    } else {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+      }
     }
   } catch (e) {}
 }
 
-fsBtn.addEventListener('click', async () => {
-  if (document.fullscreenElement || document.webkitFullscreenElement) {
-    if (document.exitFullscreen) await document.exitFullscreen().catch(() => {});
-    else if (document.webkitExitFullscreen) await document.webkitExitFullscreen().catch(() => {});
-  } else {
-    await enterLandscapeFullscreen();
-  }
-});
+fsBtn.addEventListener('click', toggleFullScreenMode);
 
 // Аудио движок (Web Audio API)
 let audioCtx = null;
@@ -364,7 +389,6 @@ function togglePause() {
 
 pauseBtn.addEventListener('click', togglePause);
 
-// Автопауза при сворачивании вкладки или приложения
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && gameRunning && !isPaused) {
     togglePause();
@@ -728,6 +752,12 @@ function loop() {
 
 startBtn.addEventListener('click', () => {
   initAudio();
+  if (tg) {
+    tg.expand();
+    if (typeof tg.requestFullscreen === 'function') {
+      try { tg.requestFullscreen(); } catch (e) {}
+    }
+  }
   resetGame();
   gameRunning = true;
   updateHumPitch(speedMultiplier);

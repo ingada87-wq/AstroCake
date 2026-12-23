@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>8-Bit Elephant Rocket</title>
 <script src="https://telegram.org"></script>
 <style>
@@ -14,35 +14,75 @@
     -webkit-user-select: none;
     touch-action: none;
   }
-  body {
+  html, body {
+    width: 100%;
+    height: 100%;
     background-color: #050714;
     color: #fff;
     font-family: 'Courier New', Courier, monospace;
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
     overflow: hidden;
   }
   #game-wrapper {
     position: relative;
     width: 100%;
     max-width: 800px;
-    height: 100%;
-    max-height: 520px;
+    aspect-ratio: 640 / 420;
+    max-height: 94dvh;
     border: 4px solid #2b3566;
     border-radius: 12px;
     box-shadow: 0 0 30px rgba(45, 95, 255, 0.3), inset 0 0 20px rgba(0, 0, 0, 0.8);
     overflow: hidden;
     background: #080d26;
   }
+
+  /* Полноэкранная адаптация при повороте телефона в горизонтальную ориентацию */
+  @media (orientation: landscape) and (max-height: 600px) {
+    body {
+      padding: 0;
+    }
+    #game-wrapper {
+      width: auto;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      border-width: 2px;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+
+  /* Режим нативного Fullscreen */
+  #game-wrapper:fullscreen,
+  #game-wrapper:-webkit-full-screen {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    aspect-ratio: auto;
+    border: none;
+    border-radius: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #050714;
+  }
+  #game-wrapper:fullscreen canvas,
+  #game-wrapper:-webkit-full-screen canvas {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    aspect-ratio: 640 / 420;
+  }
+
   canvas {
     display: block;
     width: 100%;
     height: 100%;
     image-rendering: pixelated;
   }
-  /* Эффект CRT-монитора */
   .crt-overlay {
     position: absolute;
     inset: 0;
@@ -54,75 +94,81 @@
   }
   #hud {
     position: absolute;
-    top: 12px;
-    left: 16px;
-    right: 16px;
+    top: max(10px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-start;
     z-index: 10;
-    font-size: 18px;
+    font-size: clamp(13px, 2.6vw, 18px);
     font-weight: bold;
     text-shadow: 2px 2px 0 #000;
   }
   .hud-left {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
   }
   #lives {
     display: flex;
-    gap: 6px;
-    font-size: 20px;
+    gap: 4px;
+    font-size: clamp(14px, 2.8vw, 20px);
   }
-  #mute-btn {
+  .hud-right {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .hud-btn {
     background: #1d2654;
     border: 2px solid #5c73e6;
     color: #fff;
-    padding: 6px 12px;
+    padding: 5px 8px;
     font-family: inherit;
-    font-size: 14px;
+    font-size: clamp(11px, 2.1vw, 14px);
     font-weight: bold;
     border-radius: 6px;
     cursor: pointer;
     box-shadow: 2px 2px 0 #000;
   }
-  #mute-btn:active {
+  .hud-btn:active {
     transform: translate(1px, 1px);
   }
   #overlay {
     position: absolute;
     inset: 0;
-    background: rgba(5, 8, 25, 0.82);
+    background: rgba(5, 8, 25, 0.85);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
     z-index: 20;
-    padding: 20px;
+    padding: 16px;
   }
   #overlay h1 {
-    font-size: 28px;
+    font-size: clamp(20px, 4.8vw, 28px);
     color: #ffdf5d;
     text-shadow: 3px 3px 0 #b82525;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
     letter-spacing: 1px;
   }
   #overlay p {
-    font-size: 15px;
+    font-size: clamp(12px, 2.5vw, 15px);
     color: #c5d1ff;
-    margin-bottom: 22px;
-    line-height: 1.5;
-    max-width: 420px;
+    margin-bottom: 16px;
+    line-height: 1.4;
+    max-width: 440px;
   }
   #start-btn {
     background: #ff4757;
     color: #fff;
     border: 3px solid #fff;
-    padding: 12px 28px;
+    padding: 10px 24px;
     font-family: inherit;
-    font-size: 18px;
+    font-size: clamp(15px, 3.2vw, 18px);
     font-weight: bold;
     border-radius: 8px;
     cursor: pointer;
@@ -145,32 +191,69 @@
       <div id="score-text">SCORE: 0000</div>
       <div id="lives">❤️❤️❤️</div>
     </div>
-    <button id="mute-btn">🔊 ЗВУК: ВКЛ</button>
+    <div class="hud-right">
+      <button id="fs-btn" class="hud-btn">⛶ ЭКРАН</button>
+      <button id="pause-btn" class="hud-btn">⏸ ПАУЗА</button>
+      <button id="mute-btn" class="hud-btn">🔊 ЗВУК</button>
+    </div>
   </div>
 
   <div id="overlay">
     <h1 id="overlay-title">ELEPHANT ROCKET</h1>
-    <p id="overlay-desc">Собирай разноцветные тортики со свечками, ускоряйся и уворачивайся от астероидов!<br><br>Управление: стрелки / W-S или палец вверх-вниз</p>
+    <p id="overlay-desc">Собирай разноцветные тортики со свечками, ускоряйся и уворачивайся от астероидов!<br><br>Поверни телефон горизонтально для полного экрана. Управление: палец вверх-вниз или стрелки.</p>
     <button id="start-btn">СТАРТ</button>
   </div>
 </div>
 
 <script>
-// Инициализация Telegram Web App
-if (window.Telegram && window.Telegram.WebApp) {
-  window.Telegram.WebApp.ready();
-  window.Telegram.WebApp.expand();
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+if (tg) {
+  tg.ready();
+  tg.expand();
 }
 
+const wrapper = document.getElementById('game-wrapper');
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const scoreEl = document.getElementById('score-text');
 const livesEl = document.getElementById('lives');
+const fsBtn = document.getElementById('fs-btn');
+const pauseBtn = document.getElementById('pause-btn');
 const muteBtn = document.getElementById('mute-btn');
 const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlay-title');
 const overlayDesc = document.getElementById('overlay-desc');
 const startBtn = document.getElementById('start-btn');
+
+// Полноэкранный режим и блокировка горизонтальной ориентации
+async function enterLandscapeFullscreen() {
+  try {
+    if (tg) {
+      tg.expand();
+      if (typeof tg.requestFullscreen === 'function') tg.requestFullscreen();
+      if (typeof tg.lockOrientation === 'function') tg.lockOrientation();
+    }
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      if (wrapper.requestFullscreen) {
+        await wrapper.requestFullscreen();
+      } else if (wrapper.webkitRequestFullscreen) {
+        await wrapper.webkitRequestFullscreen();
+      }
+    }
+    if (screen.orientation && screen.orientation.lock) {
+      await screen.orientation.lock('landscape').catch(() => {});
+    }
+  } catch (e) {}
+}
+
+fsBtn.addEventListener('click', async () => {
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    if (document.exitFullscreen) await document.exitFullscreen().catch(() => {});
+    else if (document.webkitExitFullscreen) await document.webkitExitFullscreen().catch(() => {});
+  } else {
+    await enterLandscapeFullscreen();
+  }
+});
 
 // Аудио движок (Web Audio API)
 let audioCtx = null;
@@ -194,7 +277,7 @@ function initAudio() {
 
     humOsc.type = 'sawtooth';
     humOsc.frequency.value = 52;
-    humGain.gain.value = isMuted ? 0 : 0.08;
+    humGain.gain.value = (isMuted || isPaused) ? 0 : 0.08;
 
     humOsc.connect(filter);
     filter.connect(humGain);
@@ -206,14 +289,15 @@ function initAudio() {
 function updateHumPitch(speedMult) {
   if (humOsc && audioCtx) {
     humOsc.frequency.setTargetAtTime(50 + speedMult * 18, audioCtx.currentTime, 0.1);
-    humGain.gain.setTargetAtTime(isMuted || !gameRunning ? 0 : 0.08, audioCtx.currentTime, 0.1);
+    const active = !isMuted && gameRunning && !isPaused;
+    humGain.gain.setTargetAtTime(active ? 0.08 : 0, audioCtx.currentTime, 0.08);
   }
 }
 
 function playCakeSound() {
   if (isMuted || !audioCtx) return;
   const now = audioCtx.currentTime;
-  const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+  const notes = [523.25, 659.25, 783.99, 1046.50];
   notes.forEach((freq, i) => {
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
@@ -257,14 +341,13 @@ function playExplosionSound() {
 
 muteBtn.addEventListener('click', () => {
   isMuted = !isMuted;
-  muteBtn.textContent = isMuted ? '🔇 ЗВУК: ВЫКЛ' : '🔊 ЗВУК: ВКЛ';
-  if (humGain && audioCtx) {
-    humGain.gain.setTargetAtTime(isMuted || !gameRunning ? 0 : 0.08, audioCtx.currentTime, 0.05);
-  }
+  muteBtn.textContent = isMuted ? '🔇 ВЫКЛ' : '🔊 ЗВУК';
+  updateHumPitch(speedMultiplier);
 });
 
 // Состояние игры
 let gameRunning = false;
+let isPaused = false;
 let score = 0;
 let lives = 3;
 let baseSpeed = 3.2;
@@ -272,17 +355,32 @@ let speedMultiplier = 1.0;
 let frameCount = 0;
 let invulnTimer = 0;
 
+function togglePause() {
+  if (!gameRunning) return;
+  isPaused = !isPaused;
+  pauseBtn.textContent = isPaused ? '▶️ ДАЛЬШЕ' : '⏸ ПАУЗА';
+  updateHumPitch(speedMultiplier);
+}
+
+pauseBtn.addEventListener('click', togglePause);
+
+// Автопауза при сворачивании вкладки или приложения
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && gameRunning && !isPaused) {
+    togglePause();
+  }
+});
+
 // Игрок (Слонёнок на ракете)
 const player = {
   x: 70,
   y: 180,
   width: 78,
   height: 56,
-  vy: 0,
   targetY: null
 };
 
-// Звёзды на фоне
+// Звёзды
 const stars = Array.from({ length: 65 }, () => ({
   x: Math.random() * canvas.width,
   y: Math.random() * canvas.height,
@@ -291,13 +389,13 @@ const stars = Array.from({ length: 65 }, () => ({
   color: Math.random() < 0.8 ? '#ffffff' : '#8ab4ff'
 }));
 
-// Палитры для разноцветных тортиков (по образцу пользователя)
+// Разноцветные тортики
 const cakePalettes = [
-  { top: '#ff7eb3', sponge: '#ffd166', mid: '#ff7eb3', candle: '#4cc9f0' }, // Розово-жёлтый (оригинал)
-  { top: '#8d5524', sponge: '#f1c27d', mid: '#fff3b0', candle: '#ff595e' }, // Шоколадный
-  { top: '#64dfdf', sponge: '#fff1e6', mid: '#80ffdb', candle: '#ff9f1c' }, // Мятный
-  { top: '#b5179e', sponge: '#ffc8dd', mid: '#ffafcc', candle: '#fee440' }, // Ягодный
-  { top: '#ff9f1c', sponge: '#cbf3f0', mid: '#ffbf69', candle: '#2ec4b6' }  // Апельсиново-кремовый
+  { top: '#ff7eb3', sponge: '#ffd166', mid: '#ff7eb3', candle: '#4cc9f0' },
+  { top: '#8d5524', sponge: '#f1c27d', mid: '#fff3b0', candle: '#ff595e' },
+  { top: '#64dfdf', sponge: '#fff1e6', mid: '#80ffdb', candle: '#ff9f1c' },
+  { top: '#b5179e', sponge: '#ffc8dd', mid: '#ffafcc', candle: '#fee440' },
+  { top: '#ff9f1c', sponge: '#cbf3f0', mid: '#ffbf69', candle: '#2ec4b6' }
 ];
 
 let cakes = [];
@@ -310,6 +408,7 @@ const keys = { up: false, down: false };
 window.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === 'ц' || e.key === 'Ц') keys.up = true;
   if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S' || e.key === 'ы' || e.key === 'Ы') keys.down = true;
+  if (e.key === 'p' || e.key === 'P' || e.key === 'з' || e.key === 'З' || e.key === 'Escape') togglePause();
 });
 
 window.addEventListener('keyup', (e) => {
@@ -318,6 +417,7 @@ window.addEventListener('keyup', (e) => {
 });
 
 function handlePointer(clientY) {
+  if (isPaused) return;
   const rect = canvas.getBoundingClientRect();
   const scaleY = canvas.height / rect.height;
   player.targetY = (clientY - rect.top) * scaleY - player.height / 2;
@@ -347,113 +447,82 @@ canvas.addEventListener('mouseup', () => {
   player.targetY = null;
 });
 
-// Отрисовка пиксельных прямоугольников
 function px(x, y, w, h, color) {
   ctx.fillStyle = color;
   ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 
-// Отрисовка улыбающегося слонёнка на ракете
 function drawElephantOnRocket(x, y) {
   if (invulnTimer > 0 && Math.floor(frameCount / 4) % 2 === 0) return;
 
-  const p = 3; // размер пикселя
-
-  // 1. Крупное пламя ракеты (конусообразное, анимированное)
   const flameFlicker = Math.sin(frameCount * 0.6) * 6;
   px(x - 24 - flameFlicker, y + 36, 26 + flameFlicker, 12, '#ff4d00');
   px(x - 18 - flameFlicker * 0.7, y + 38, 20 + flameFlicker * 0.7, 8, '#ffae00');
   px(x - 10, y + 40, 12, 4, '#ffff80');
 
-  // 2. Красно-белая ракета
-  // Стабилизаторы
   px(x + 2, y + 28, 12, 6, '#e63946');
   px(x + 2, y + 50, 12, 6, '#e63946');
-  // Сопло
   px(x - 2, y + 36, 6, 12, '#4a4e69');
-  // Корпус (белый)
   px(x + 4, y + 34, 54, 16, '#f1faee');
-  px(x + 4, y + 46, 54, 4, '#cbd5e1'); // тень корпуса
-  // Красная полоса и нос ракеты
+  px(x + 4, y + 46, 54, 4, '#cbd5e1');
   px(x + 14, y + 34, 8, 16, '#e63946');
   px(x + 58, y + 36, 10, 12, '#e63946');
   px(x + 68, y + 39, 8, 6, '#e63946');
   px(x + 76, y + 41, 4, 2, '#e63946');
-  // Иллюминатор
   px(x + 40, y + 38, 8, 8, '#1d3557');
   px(x + 42, y + 40, 4, 4, '#a8dadc');
 
-  // 3. Крупный серый слонёнок верхом
-  // Тело слонёнка
   px(x + 18, y + 14, 26, 20, '#8d99ae');
-  px(x + 16, y + 18, 4, 16, '#8d99ae'); // спинка
-  // Голова
+  px(x + 16, y + 18, 4, 16, '#8d99ae');
   px(x + 32, y + 4, 22, 20, '#9ea9bd');
-  px(x + 34, y + 2, 16, 4, '#9ea9bd'); // макушка
+  px(x + 34, y + 2, 16, 4, '#9ea9bd');
 
-  // Укороченный поднятый хобот
   px(x + 54, y + 12, 8, 8, '#9ea9bd');
   px(x + 58, y + 8, 6, 6, '#9ea9bd');
-  px(x + 60, y + 6, 4, 3, '#b8c2d4'); // кончик хобота
+  px(x + 60, y + 6, 4, 3, '#b8c2d4');
 
-  // Глаз и весёлая улыбка
   px(x + 46, y + 8, 4, 4, '#111827');
-  px(x + 47, y + 8, 2, 2, '#ffffff'); // блик
-  px(x + 46, y + 17, 6, 2, '#111827'); // улыбка
+  px(x + 47, y + 8, 2, 2, '#ffffff');
+  px(x + 46, y + 17, 6, 2, '#111827');
   px(x + 44, y + 15, 2, 2, '#111827');
-  px(x + 42, y + 13, 3, 2, '#ff8fa3'); // румянец
+  px(x + 42, y + 13, 3, 2, '#ff8fa3');
 
-  // Анимированное ухо (шевелится вверх-вниз)
   const earOffset = Math.sin(frameCount * 0.25) > 0 ? 0 : 2;
   px(x + 24, y + 6 + earOffset, 12, 14, '#6c757d');
-  px(x + 26, y + 8 + earOffset, 8, 10, '#ffb5a7'); // внутренняя часть уха
+  px(x + 26, y + 8 + earOffset, 8, 10, '#ffb5a7');
 
-  // Неподвижные лапки, держащиеся за ракету
-  px(x + 20, y + 30, 8, 8, '#778396'); // задняя лапа на корпусе
-  px(x + 36, y + 26, 8, 11, '#778396'); // передняя лапа держится за ракету
-  px(x + 36, y + 35, 8, 2, '#dce1e9'); // коготки
+  px(x + 20, y + 30, 8, 8, '#778396');
+  px(x + 36, y + 26, 8, 11, '#778396');
+  px(x + 36, y + 35, 8, 2, '#dce1e9');
 }
 
-// Отрисовка кусочка торта по образцу (приподнятая правая боковина + разноцветные слои)
 function drawCake(cake) {
   const { x, y, palette } = cake;
   const w = 34;
   const h = 24;
 
-  // Тёмный контур основания
   px(x - 2, y + 8, w + 4, h + 2, '#090d16');
-
-  // Ступенчатая глазурь сверху (правая боковина выше левой)
   px(x, y + 8, 12, 5, palette.top);
   px(x + 12, y + 6, 10, 7, palette.top);
-  px(x + 22, y + 3, 12, 10, palette.top); // приподнятый правый край
+  px(x + 22, y + 3, 12, 10, palette.top);
 
-  // Верхний бисквитный корж
   px(x, y + 13, w - 4, 6, palette.sponge);
-  // Средняя прослойка крема
   px(x, y + 19, w - 4, 4, palette.mid);
-  // Нижний бисквитный корж
   px(x, y + 23, w - 4, 7, palette.sponge);
-
-  // Правая боковая грань глазури
   px(x + w - 4, y + 10, 4, 20, palette.top);
 
-  // Свечка по центру
   px(x + 15, y - 6, 4, 12, palette.candle);
-  px(x + 15, y - 3, 4, 2, '#ffffff'); // полоска на свечке
+  px(x + 15, y - 3, 4, 2, '#ffffff');
 
-  // Узкое пламя свечки (фейерверк)
   const spark = Math.sin(frameCount * 0.5 + x) * 2;
   px(x + 16, y - 12 - Math.abs(spark), 2, 6 + Math.abs(spark), '#ff9f1c');
   px(x + 16, y - 10, 2, 3, '#ffff80');
 }
 
-// Отрисовка пиксельного астероида
 function drawAsteroid(ast) {
   const { x, y, r } = ast;
   px(x - r + 4, y - r, r * 2 - 8, r * 2, '#5c6378');
   px(x - r, y - r + 4, r * 2, r * 2 - 8, '#5c6378');
-  // Светотень и кратеры
   px(x - r + 4, y - r + 2, r - 2, 4, '#8d96b0');
   px(x - r * 0.4, y - r * 0.3, 6, 6, '#3a3f52');
   px(x + r * 0.2, y + r * 0.2, 5, 5, '#3a3f52');
@@ -461,24 +530,22 @@ function drawAsteroid(ast) {
 }
 
 function spawnEntities() {
-  // Спавн тортиков
   if (frameCount % Math.max(45, Math.round(95 / speedMultiplier)) === 0) {
     const palette = cakePalettes[Math.floor(Math.random() * cakePalettes.length)];
     cakes.push({
       x: canvas.width + 20,
-      y: 35 + Math.random() * (canvas.height - 85),
+      y: 45 + Math.random() * (canvas.height - 95),
       width: 34,
       height: 30,
       palette
     });
   }
 
-  // Спавн астероидов
   if (frameCount % Math.max(55, Math.round(125 / speedMultiplier)) === 0) {
     const r = 14 + Math.floor(Math.random() * 10);
     asteroids.push({
       x: canvas.width + 30,
-      y: 35 + Math.random() * (canvas.height - 70),
+      y: 45 + Math.random() * (canvas.height - 80),
       r
     });
   }
@@ -507,6 +574,8 @@ function resetGame() {
   lives = 3;
   speedMultiplier = 1.0;
   invulnTimer = 0;
+  isPaused = false;
+  pauseBtn.textContent = '⏸ ПАУЗА';
   player.y = canvas.height / 2 - player.height / 2;
   player.targetY = null;
   cakes = [];
@@ -517,6 +586,7 @@ function resetGame() {
 
 function gameOver() {
   gameRunning = false;
+  isPaused = false;
   updateHumPitch(1);
   overlayTitle.textContent = 'ИГРА ОКОНЧЕНА!';
   overlayDesc.innerHTML = `Ваш счёт: <strong>${score}</strong><br><br>Слонёнок и ракета готовы к новому полёту за тортиками!`;
@@ -525,12 +595,11 @@ function gameOver() {
 }
 
 function update() {
-  if (!gameRunning) return;
+  if (!gameRunning || isPaused) return;
   frameCount++;
 
   if (invulnTimer > 0) invulnTimer--;
 
-  // Движение звёзд
   stars.forEach((s) => {
     s.x -= s.speed * speedMultiplier;
     if (s.x < 0) {
@@ -539,7 +608,6 @@ function update() {
     }
   });
 
-  // Движение игрока
   const moveSpeed = 5.2;
   if (keys.up) {
     player.y -= moveSpeed;
@@ -559,12 +627,10 @@ function update() {
 
   const currentSpeed = baseSpeed * speedMultiplier;
 
-  // Обновление тортиков
   for (let i = cakes.length - 1; i >= 0; i--) {
     const c = cakes[i];
     c.x -= currentSpeed;
 
-    // Проверка сбора тортика
     if (
       player.x < c.x + c.width &&
       player.x + player.width > c.x &&
@@ -572,7 +638,6 @@ function update() {
       player.y + player.height > c.y
     ) {
       score += 100;
-      // Плавное сбалансированное ускорение от сбора тортиков
       speedMultiplier = Math.min(2.4, speedMultiplier + 0.045);
       updateHumPitch(speedMultiplier);
       playCakeSound();
@@ -585,12 +650,10 @@ function update() {
     if (c.x + c.width < -20) cakes.splice(i, 1);
   }
 
-  // Обновление астероидов
   for (let i = asteroids.length - 1; i >= 0; i--) {
     const a = asteroids[i];
     a.x -= currentSpeed * 1.15;
 
-    // Хитбокс игрока чуть меньше спрайта для честного уклонения
     const pxLeft = player.x + 8;
     const pxRight = player.x + player.width - 10;
     const pxTop = player.y + 8;
@@ -613,7 +676,7 @@ function update() {
         gameOver();
         return;
       } else {
-        invulnTimer = 75; // неуязвимость с миганием на ~1.2 сек
+        invulnTimer = 75;
       }
       continue;
     }
@@ -621,7 +684,6 @@ function update() {
     if (a.x + a.r < -30) asteroids.splice(i, 1);
   }
 
-  // Частицы
   for (let i = particles.length - 1; i >= 0; i--) {
     const pt = particles[i];
     pt.x += pt.vx;
@@ -632,47 +694,25 @@ function update() {
 }
 
 function draw() {
-  // Тёмно-синий космический фон
   ctx.fillStyle = '#080d26';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Звёзды
   stars.forEach((s) => {
     px(s.x, s.y, s.size, s.size, s.color);
   });
 
-  // Тортики
   cakes.forEach(drawCake);
-
-  // Астероиды
   asteroids.forEach(drawAsteroid);
-
-  // Игрок
   drawElephantOnRocket(player.x, player.y);
 
-  // Частицы эффектов
   particles.forEach((pt) => {
     px(pt.x, pt.y, 4, 4, pt.color);
   });
-}
 
-function loop() {
-  update();
-  draw();
-  requestAnimationFrame(loop);
-}
-
-startBtn.addEventListener('click', () => {
-  initAudio();
-  resetGame();
-  gameRunning = true;
-  updateHumPitch(speedMultiplier);
-  overlay.style.display = 'none';
-});
-
-// Первая отрисовка заставки
-draw();
-loop();
-</script>
-</body>
-</html>
+  if (isPaused && gameRunning) {
+    ctx.fillStyle = 'rgba(5, 8, 25, 0.65)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#ffdf5d';
+    ctx.font = 'bold 34px "Courier New", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('ПАУЗА', canvas.width / 2, canvas.he
